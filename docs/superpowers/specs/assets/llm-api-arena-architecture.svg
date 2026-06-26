@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="680" viewBox="0 0 1180 680" role="img" aria-labelledby="title desc">
+  <title id="title">LLM API Arena Architecture</title>
+  <desc id="desc">A browser-only architecture diagram showing UI, local storage, runners, protocol adapters, external provider APIs, and export outputs.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2f5860"/>
+    </marker>
+    <style>
+      .bg { fill: #f5f7f8; }
+      .group { fill: #ffffff; stroke: #d8e1e5; stroke-width: 2; rx: 8; }
+      .node { fill: #eef6f7; stroke: #2f7880; stroke-width: 2; rx: 8; }
+      .node2 { fill: #f7f1e7; stroke: #9b6f25; stroke-width: 2; rx: 8; }
+      .node3 { fill: #f3f3fb; stroke: #6b66a8; stroke-width: 2; rx: 8; }
+      .text { font: 16px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #172026; }
+      .label { font: 20px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight: 700; fill: #172026; }
+      .small { font: 13px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5f6b73; }
+      .edge { stroke: #2f5860; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect class="bg" width="1180" height="680"/>
+
+  <rect class="group" x="40" y="44" width="1098" height="592"/>
+  <text class="label" x="70" y="86">LLM API Arena: Static Browser Workbench</text>
+  <text class="small" x="70" y="112">No backend. Provider requests are made directly from the browser. Results stay local unless exported.</text>
+
+  <rect class="node" x="76" y="176" width="180" height="86"/>
+  <text class="text" x="112" y="213">Static UI</text>
+  <text class="small" x="102" y="237">Providers, playground, probes, benchmarks</text>
+
+  <rect class="node3" x="76" y="392" width="180" height="86"/>
+  <text class="text" x="113" y="429">Local Store</text>
+  <text class="small" x="100" y="453">localStorage / IndexedDB</text>
+
+  <rect class="node" x="338" y="150" width="202" height="88"/>
+  <text class="text" x="386" y="188">Runners</text>
+  <text class="small" x="368" y="213">chat, probes, benchmark jobs</text>
+
+  <rect class="node2" x="338" y="302" width="202" height="88"/>
+  <text class="text" x="371" y="340">Adapter Registry</text>
+  <text class="small" x="366" y="365">protocol-specific adapters</text>
+
+  <rect class="node2" x="626" y="118" width="230" height="76"/>
+  <text class="text" x="659" y="153">OpenAI Chat</text>
+  <text class="small" x="663" y="175">/chat/completions</text>
+
+  <rect class="node2" x="626" y="224" width="230" height="76"/>
+  <text class="text" x="645" y="259">OpenAI Responses</text>
+  <text class="small" x="680" y="281">/responses</text>
+
+  <rect class="node2" x="626" y="330" width="230" height="76"/>
+  <text class="text" x="642" y="365">Anthropic Messages</text>
+  <text class="small" x="682" y="387">/v1/messages</text>
+
+  <rect class="node2" x="626" y="436" width="230" height="76"/>
+  <text class="text" x="663" y="471">Future Adapters</text>
+  <text class="small" x="674" y="493">Gemini, Ollama, etc.</text>
+
+  <rect class="node3" x="940" y="236" width="160" height="100"/>
+  <text class="text" x="974" y="276">Provider</text>
+  <text class="text" x="993" y="300">APIs</text>
+  <text class="small" x="973" y="322">CORS permitting</text>
+
+  <rect class="node3" x="940" y="438" width="160" height="86"/>
+  <text class="text" x="984" y="475">Export</text>
+  <text class="small" x="977" y="499">JSON / CSV</text>
+
+  <path class="edge" d="M 256 219 C 292 219 300 194 338 194"/>
+  <path class="edge" d="M 256 435 C 298 435 299 374 338 355"/>
+  <path class="edge" d="M 439 238 L 439 302"/>
+  <path class="edge" d="M 540 346 C 577 305 592 156 626 156"/>
+  <path class="edge" d="M 540 346 C 582 315 587 262 626 262"/>
+  <path class="edge" d="M 540 346 C 570 356 590 368 626 368"/>
+  <path class="edge" d="M 540 346 C 577 402 588 474 626 474"/>
+  <path class="edge" d="M 856 156 C 906 172 914 250 940 274"/>
+  <path class="edge" d="M 856 262 L 940 274"/>
+  <path class="edge" d="M 856 368 C 902 358 915 312 940 300"/>
+  <path class="edge" d="M 856 474 C 912 454 914 342 940 316"/>
+  <path class="edge" d="M 540 194 C 700 88 866 89 940 236"/>
+  <path class="edge" d="M 540 194 C 724 557 844 514 940 488"/>
+  <path class="edge" d="M 338 194 C 306 241 302 358 256 435"/>
+</svg>
