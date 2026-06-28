@@ -15,10 +15,21 @@ The core design is not "one chat box with several base URLs." It is a protocol-a
 ## Product Goals
 
 - Support multiple API protocols: Anthropic Messages API, OpenAI Chat Completions API, OpenAI Responses API, and future compatible providers.
-- Let users add models by selecting a protocol, filling a base URL and API key, then either fetching `/models` or manually adding model IDs.
+- Let users add models by selecting a protocol, filling a base URL and API key, then immediately running a minimal "hi" smoke test before either fetching `/models` or manually adding model IDs.
 - Quickly verify model capabilities such as text, image understanding, image generation, server-side tools, reasoning, speech/audio input, and video input.
 - Run lightweight benchmarks for capability and performance, borrowing structure from mature evaluation systems without requiring a backend.
 - Stay deployable as static files on GitHub Pages.
+
+## Comparable Products
+
+There are adjacent products, but they cover different centers of gravity:
+
+- **OpenRouter**: unified paid routing and marketplace with model lists, rankings, provider routing, and an OpenAI-compatible API. It is closest to the "many providers, one interface" part, but it is itself a hosted provider/router rather than a local browser workbench for testing arbitrary user-supplied endpoints.
+- **Artificial Analysis**: independent model and provider analysis across intelligence, speed, cost, and modality leaderboards. It is strongest as an external benchmark/reference site, not a personal API endpoint tester.
+- **LMArena / Chatbot Arena**: public human-preference arena and leaderboard. It validates model quality by crowd comparison, not whether a user's own API key, base URL, CORS path, and protocol capabilities work from a static page.
+- **LiteLLM**: unified SDK/proxy/gateway for many model providers using OpenAI-style interfaces. It is relevant as an interoperability reference and optional future proxy target, but bundling it directly would move the product away from the no-backend browser-only constraint.
+
+LLM API Arena should therefore position itself as a personal protocol conformance and capability workbench: "Can this endpoint, with this key and protocol, work from my browser, and what can this model actually do?"
 
 ## Non-Goals
 
@@ -142,6 +153,8 @@ type ProtocolAdapter = {
 
 This keeps provider-specific differences out of the UI and makes future protocols additive.
 
+Adapter implementations should follow official provider API definitions and official SDK behavior where practical, but the browser-only deployment means the first implementation should use explicit `fetch` request builders instead of bundling Node-oriented SDKs. If an official browser-safe SDK exists for a protocol, it can be wrapped behind the same adapter contract. Third-party compatibility layers such as LiteLLM are useful references and possible optional proxy targets, but should not be a required dependency in the static app because they add weight, another trust boundary, and possible divergence from official provider behavior.
+
 ```mermaid
 sequenceDiagram
   participant UI
@@ -185,7 +198,8 @@ Anthropic Messages:
 flowchart TD
   Start[Add Provider] --> ChooseProtocol[Choose Protocol]
   ChooseProtocol --> Credentials[Enter Base URL, API Key, Headers]
-  Credentials --> TestHealth[Test CORS and Auth]
+  Credentials --> Smoke[Test minimal hi request]
+  Smoke --> TestHealth[Test CORS, Auth, and Protocol Shape]
   TestHealth --> Fetch{Fetch /models works?}
   Fetch -->|Yes| Import[Import Model List]
   Fetch -->|No| Manual[Manual Model Entry]
@@ -195,6 +209,8 @@ flowchart TD
 ```
 
 Model fetching should be a best-effort convenience. A failed model list call must not block manual model creation.
+
+The first successful action in the add flow should be a minimal protocol-specific request, such as sending `hi` with a tiny output limit. This gives fast feedback that the key, base URL, selected protocol, request body, CORS path, and response parser are viable before the user spends time configuring model metadata.
 
 ## Capability Probes
 
@@ -337,6 +353,7 @@ API key handling:
 Normalize errors into stable categories:
 
 - `cors_blocked`
+- `mixed_content_blocked`
 - `auth_failed`
 - `rate_limited`
 - `model_not_found`
@@ -360,6 +377,8 @@ Each error view should show:
 The static deployment model is a product constraint, not an implementation detail.
 
 - If a provider blocks browser CORS requests, the app should report that clearly and keep manual configuration available.
+- Mixed-content rules matter: a GitHub Pages HTTPS app cannot reliably call arbitrary plain-HTTP provider endpoints from the browser. HTTPS app to HTTPS API is the preferred path; HTTP app to HTTPS API is generally allowed but not the intended hosted deployment; local HTTP endpoints may receive special browser treatment but should still be detected and explained rather than assumed to work.
+- The health check should distinguish likely browser policy failures before or alongside the network request: `cors_blocked`, `mixed_content_blocked`, insecure context, DNS/network failure, and provider auth failure should produce different messages when observable.
 - Server-side tools are testable only when the provider executes them, such as provider-hosted web search or image generation.
 - Client-side tools can be simulated in the browser, but local filesystem, shell, and private network tools are out of scope.
 - Large benchmark runs may be interrupted when the tab sleeps or reloads.
@@ -426,6 +445,10 @@ The static deployment model is a product constraint, not an implementation detai
 - Anthropic Models API: https://docs.anthropic.com/en/api/models-list
 - Anthropic tool use: https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview
 - Anthropic vision: https://docs.anthropic.com/en/docs/build-with-claude/vision
+- OpenRouter: https://openrouter.ai/
+- Artificial Analysis: https://artificialanalysis.ai/
+- LMArena: https://lmarena.ai/
+- LiteLLM: https://docs.litellm.ai/
 - HELM: https://github.com/stanford-crfm/helm
 - lm-evaluation-harness: https://github.com/EleutherAI/lm-evaluation-harness
 - OpenAI Evals: https://github.com/openai/evals
