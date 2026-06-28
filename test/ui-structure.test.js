@@ -9,10 +9,15 @@ const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 const toolRuntime = readFileSync(new URL("../src/toolRuntime.js", import.meta.url), "utf8");
 const toolSpecs = readFileSync(new URL("../src/toolSpecs.js", import.meta.url), "utf8");
 const imageApiTool = readFileSync(new URL("../src/tools/imageApiTool.js", import.meta.url), "utf8");
+const viteConfig = readFileSync(new URL("../vite.config.js", import.meta.url), "utf8");
 
 test("vite entrypoint mounts the React app", () => {
   assert.match(index, /<div id="root"><\/div>/);
   assert.match(index, /src="\/src\/main\.jsx"/);
+});
+
+test("vite uses the GitHub Pages project base path", () => {
+  assert.match(viteConfig, /base:\s*"\/llm-api-arena\/"/);
 });
 
 test("model management is owned by the providers page, not the playground", () => {
